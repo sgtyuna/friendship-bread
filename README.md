@@ -7,3 +7,5 @@ Public page for Kathleen's pay-what-you-can bread, Kingston, Tennessee.
 - `content/site.json` → `form.provider` (`web3forms` or `formspree`) and `form.key` turn on the send-to-email box. Empty = the page falls back to copy-the-message and a mail link.
 
 Hosted on GitHub Pages from the `main` branch.
+
+See [NEXT.md](NEXT.md) for where things stand and what comes next.

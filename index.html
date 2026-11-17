@@ -426,6 +426,7 @@ footer .actions { gap: .8rem; }
     return count === 1 ? u : plural;
   }
 
+  let sendFailed = false; // true after a send fails, so the backup mail link stays up
   function buildMessage() {
     const name = $('askName').value.trim();
     const count = Math.max(1, parseInt($('askCount').value, 10) || 1);
@@ -440,7 +441,7 @@ footer .actions { gap: .8rem; }
     if (!$('askSpotWrap').hidden) m += ' I can pick up ' + (spot ? 'at the ' + spot : 'at either spot') + ' in ' + ((site && site.pickupTown) || 'Kingston') + '.';
     const addr = site ? (site.contactValue || '').trim() : '';
     const eb = $('emailBtn');
-    if (addr.includes('@') && !formConfigured()) {
+    if (addr.includes('@') && (!formConfigured() || sendFailed)) {
       eb.hidden = false;
       eb.href = 'mailto:' + addr + '?subject=' + encodeURIComponent('Bread: ' + count + ' ' + unitFor(chosen, count) + ' of ' + what) + '&body=' + encodeURIComponent(m + (note ? '\n' + note : '') + '\nThanks!' + (name ? '\n— ' + name : ''));
     } else { eb.hidden = true; }
@@ -501,13 +502,14 @@ footer .actions { gap: .8rem; }
           body: JSON.stringify(Object.assign({ _subject: 'Bread request from ' + name, _replyto: reply.includes('@') ? reply : undefined }, fields)) });
       }
       if (!res.ok) throw new Error('status ' + res.status);
+      sendFailed = false;
       $('sentBox').hidden = false; $('copyStatus').textContent = '';
       $('askNote').value = ''; $('askWhen').value = ''; buildMessage();
       $('sentBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (err) {
       console.error(err);
       $('copyStatus').textContent = 'That didn\'t go through. Copy the message and email it to me instead.';
-      $('emailBtn').hidden = !((site.contactValue || '').includes('@'));
+      sendFailed = true; buildMessage();
     } finally { btn.disabled = false; }
   });
   $('shareBtn').addEventListener('click', () => {
