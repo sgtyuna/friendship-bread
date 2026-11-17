@@ -426,11 +426,13 @@ footer .actions { gap: .8rem; }
     return count === 1 ? u : plural;
   }
 
+  let sendFailed = false; // true after a send fails, so the backup mail link stays up
   function buildMessage() {
     const name = $('askName').value.trim();
     const count = Math.max(1, parseInt($('askCount').value, 10) || 1);
     const when = $('askWhen').value.trim();
     const note = $('askNote').value.trim();
+    const reply = $('askReply').value.trim();
     const sel = $('askWhich');
     const chosen = breads.find((b) => b.id === sel.value) || breads[0];
     const what = chosen ? chosen.name : ((site && site.headline) ? site.headline : 'friendship bread');
@@ -440,16 +442,16 @@ footer .actions { gap: .8rem; }
     if (!$('askSpotWrap').hidden) m += ' I can pick up ' + (spot ? 'at the ' + spot : 'at either spot') + ' in ' + ((site && site.pickupTown) || 'Kingston') + '.';
     const addr = site ? (site.contactValue || '').trim() : '';
     const eb = $('emailBtn');
-    if (addr.includes('@') && !formConfigured()) {
+    if (addr.includes('@') && (!formConfigured() || sendFailed)) {
       eb.hidden = false;
-      eb.href = 'mailto:' + addr + '?subject=' + encodeURIComponent('Bread: ' + count + ' ' + unitFor(chosen, count) + ' of ' + what) + '&body=' + encodeURIComponent(m + (note ? '\n' + note : '') + '\nThanks!' + (name ? '\n— ' + name : ''));
+      eb.href = 'mailto:' + addr + '?subject=' + encodeURIComponent('Bread: ' + count + ' ' + unitFor(chosen, count) + ' of ' + what) + '&body=' + encodeURIComponent(m + (note ? '\n' + note : '') + '\nThanks!' + (name ? '\n— ' + name : '') + (reply ? '\nReach me: ' + reply : ''));
     } else { eb.hidden = true; }
     if (note) m += '\n' + note;
     m += '\nThanks!' + (name ? '\n— ' + name : '');
     $('askMsg').textContent = m;
     return m;
   }
-  ['askName', 'askCount', 'askWhen', 'askNote'].forEach((id) => { $(id).addEventListener('input', buildMessage); $(id).addEventListener('change', buildMessage); });
+  ['askName', 'askCount', 'askWhen', 'askNote', 'askReply'].forEach((id) => { $(id).addEventListener('input', buildMessage); $(id).addEventListener('change', buildMessage); });
   $('askWhich').addEventListener('change', buildMessage);
   $('askSpot').addEventListener('change', buildMessage);
   $('copyAddrBtn').addEventListener('click', () => {
@@ -490,7 +492,7 @@ footer .actions { gap: .8rem; }
       name, reply, bread: ($('askWhich').selectedOptions[0] || {}).textContent || '', count: $('askCount').value,
       pickup_day: niceDate($('askWhen').value.trim()), spot: $('askSpot').value || 'Either', note: $('askNote').value.trim(), message: m,
     };
-    const btn = $('sendBtn'); btn.disabled = true; $('copyStatus').textContent = 'Sending\u2026';
+    const btn = $('sendBtn'); btn.disabled = true; $('sentBox').hidden = true; $('copyStatus').textContent = 'Sending\u2026';
     try {
       let res;
       if (f.provider === 'web3forms') {
@@ -501,13 +503,14 @@ footer .actions { gap: .8rem; }
           body: JSON.stringify(Object.assign({ _subject: 'Bread request from ' + name, _replyto: reply.includes('@') ? reply : undefined }, fields)) });
       }
       if (!res.ok) throw new Error('status ' + res.status);
+      sendFailed = false;
       $('sentBox').hidden = false; $('copyStatus').textContent = '';
       $('askNote').value = ''; $('askWhen').value = ''; buildMessage();
       $('sentBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (err) {
       console.error(err);
       $('copyStatus').textContent = 'That didn\'t go through. Copy the message and email it to me instead.';
-      $('emailBtn').hidden = !((site.contactValue || '').includes('@'));
+      sendFailed = true; buildMessage();
     } finally { btn.disabled = false; }
   });
   $('shareBtn').addEventListener('click', () => {
