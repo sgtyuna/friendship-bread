@@ -432,6 +432,7 @@ footer .actions { gap: .8rem; }
     const count = Math.max(1, parseInt($('askCount').value, 10) || 1);
     const when = $('askWhen').value.trim();
     const note = $('askNote').value.trim();
+    const reply = $('askReply').value.trim();
     const sel = $('askWhich');
     const chosen = breads.find((b) => b.id === sel.value) || breads[0];
     const what = chosen ? chosen.name : ((site && site.headline) ? site.headline : 'friendship bread');
@@ -443,14 +444,14 @@ footer .actions { gap: .8rem; }
     const eb = $('emailBtn');
     if (addr.includes('@') && (!formConfigured() || sendFailed)) {
       eb.hidden = false;
-      eb.href = 'mailto:' + addr + '?subject=' + encodeURIComponent('Bread: ' + count + ' ' + unitFor(chosen, count) + ' of ' + what) + '&body=' + encodeURIComponent(m + (note ? '\n' + note : '') + '\nThanks!' + (name ? '\n— ' + name : ''));
+      eb.href = 'mailto:' + addr + '?subject=' + encodeURIComponent('Bread: ' + count + ' ' + unitFor(chosen, count) + ' of ' + what) + '&body=' + encodeURIComponent(m + (note ? '\n' + note : '') + '\nThanks!' + (name ? '\n— ' + name : '') + (reply ? '\nReach me: ' + reply : ''));
     } else { eb.hidden = true; }
     if (note) m += '\n' + note;
     m += '\nThanks!' + (name ? '\n— ' + name : '');
     $('askMsg').textContent = m;
     return m;
   }
-  ['askName', 'askCount', 'askWhen', 'askNote'].forEach((id) => { $(id).addEventListener('input', buildMessage); $(id).addEventListener('change', buildMessage); });
+  ['askName', 'askCount', 'askWhen', 'askNote', 'askReply'].forEach((id) => { $(id).addEventListener('input', buildMessage); $(id).addEventListener('change', buildMessage); });
   $('askWhich').addEventListener('change', buildMessage);
   $('askSpot').addEventListener('change', buildMessage);
   $('copyAddrBtn').addEventListener('click', () => {
@@ -491,7 +492,7 @@ footer .actions { gap: .8rem; }
       name, reply, bread: ($('askWhich').selectedOptions[0] || {}).textContent || '', count: $('askCount').value,
       pickup_day: niceDate($('askWhen').value.trim()), spot: $('askSpot').value || 'Either', note: $('askNote').value.trim(), message: m,
     };
-    const btn = $('sendBtn'); btn.disabled = true; $('copyStatus').textContent = 'Sending\u2026';
+    const btn = $('sendBtn'); btn.disabled = true; $('sentBox').hidden = true; $('copyStatus').textContent = 'Sending\u2026';
     try {
       let res;
       if (f.provider === 'web3forms') {

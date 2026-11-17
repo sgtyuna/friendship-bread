@@ -7,7 +7,7 @@ Where things stand and what comes next for the bread page.
 - [ ] Merge the pull request "Backup email button works when a send fails".
   1. Open the pull request link.
   2. Click **Merge**.
-- [ ] Check your inbox for the test request from "Test (Claude)" sent Nov 16. It proves the form reaches you. Delete it after.
+- [ ] Check your inbox for the test request from "Test (Claude)" sent Nov 16. If it's there, the form reaches you; delete it after. If it's not there (check spam too), the form itself needs a look.
 
 ## Questions for Katie
 
@@ -22,5 +22,5 @@ Where things stand and what comes next for the bread page.
 
 ## Notes
 
-- Nov 16: page tested in a real browser at phone and desktop size. Form checks, all four buttons, and the four questions passed.
+- Nov 16: page tested in a real browser at phone and desktop size. Covered: the top "Ask for a loaf" link, the form's checks (blank name, blank contact, too-soon day), Send to Kathleen, Copy message, Copy address, Copy a link to this page, the four Good to know questions, and the backup email link after a failed send. Not covered: the floating "Ask for a loaf" button.
 - Words and prices live in `content/`, not in `index.html`.
