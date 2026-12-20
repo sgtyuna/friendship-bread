@@ -9,3 +9,5 @@ Public page for Kathleen's pay-what-you-can bread, Kingston, Tennessee.
 Hosted on GitHub Pages from the `main` branch.
 
 See [NEXT.md](NEXT.md) for where things stand and what comes next.
+
+Automatic checks run on every pull request (`scripts/check.mjs`).
