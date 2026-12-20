@@ -22,5 +22,6 @@ Where things stand and what comes next for the bread page.
 
 ## Notes
 
+- Automatic checks run on every pull request: every script and page has no syntax errors, every data file is readable, and every file a page asks for is really here. Run them yourself with `node scripts/check.mjs`.
 - Nov 16: page tested in a real browser at phone and desktop size. Covered: the top "Ask for a loaf" link, the form's checks (blank name, blank contact, too-soon day), Send to Kathleen, Copy message, Copy address, Copy a link to this page, the four Good to know questions, and the backup email link after a failed send. Not covered: the floating "Ask for a loaf" button.
 - Words and prices live in `content/`, not in `index.html`.
